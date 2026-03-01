@@ -1,0 +1,47 @@
+<div class="list-suggestion-container">
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <input type="text" placeholder="Rechercher par titre..." [(ngModel)]="searchTitle" class="search-input" />
+    <input type="text" placeholder="Rechercher par catégorie..." [(ngModel)]="searchCategory" class="search-input" />
+  </div>
+
+  <!-- Suggestions List -->
+  <div class="suggestions-list">
+    <div *ngFor="let suggestion of filteredSuggestions" class="suggestion-card" [ngClass]="'status-' + suggestion.status">
+      <div class="suggestion-header">
+        <h3>{{ suggestion.title }}</h3>
+        <span class="badge" [ngClass]="{
+          'badge-accepted': suggestion.status === 'acceptee',
+          'badge-refused': suggestion.status === 'refusee',
+          'badge-pending': suggestion.status === 'en_attente'
+        }">
+          {{ suggestion.status === 'acceptee' ? 'Acceptée' : suggestion.status === 'refusee' ? 'Refusée' : 'En attente' }}
+        </span>
+      </div>
+      <p class="description">{{ suggestion.description }}</p>
+      <div class="suggestion-meta">
+        <span class="category">📁 {{ suggestion.category }}</span>
+        <span class="date">📅 {{ suggestion.date | date:'dd/MM/yyyy' }}</span>
+        <span class="likes">👍 {{ suggestion.nbLikes }} Like(s)</span>
+      </div>
+
+      <!-- Buttons: hidden when status is 'refusee' -->
+      <div class="suggestion-actions" *ngIf="suggestion.status !== 'refusee'">
+        <button class="btn-like" (click)="likeSuggestion(suggestion)">
+          👍 Like
+        </button>
+        <button class="btn-favorite" (click)="addToFavorites(suggestion)" [disabled]="isFavorite(suggestion)">
+          {{ isFavorite(suggestion) ? '⭐ Déjà en favoris' : '☆ Ajouter aux favoris' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Section -->
+  <div class="favorites-section" *ngIf="favorites.length > 0">
+    <h2>⭐ Mes Favoris</h2>
+    <div *ngFor="let fav of favorites" class="favorite-item">
+      <span>{{ fav.title }}</span> - <span class="category">{{ fav.category }}</span>
+    </div>
+  </div>
+</div>
